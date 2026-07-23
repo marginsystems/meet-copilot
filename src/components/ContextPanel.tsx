@@ -1,3 +1,4 @@
+/** User-supplied meeting goals for Day 4 coaching. */
 export interface MeetingContext {
   goal: string;
   avoid: string;

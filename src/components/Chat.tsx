@@ -1,3 +1,4 @@
+/** Live transcript / coach / system lines (Day 1+). */
 export type ChatKind = "transcript" | "coach" | "system";
 
 export interface ChatLine {
