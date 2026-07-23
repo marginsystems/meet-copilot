@@ -53,7 +53,7 @@ export function resolveVadProxyConfig(): { url: string; apiKey?: string } {
   const apiKey =
     (import.meta.env.VITE_VAD_PROXY_VOICE_API_KEY as string | undefined)?.trim() ||
     undefined;
-  return { url, apiKey: apiKey || undefined };
+  return { url, apiKey };
 }
 
 export class VadProxySession {

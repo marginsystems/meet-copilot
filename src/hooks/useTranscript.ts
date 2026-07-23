@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import type { ChatLine } from "../components/Chat";
 import type { VadTranscriptEvent } from "../lib/vadProxy";
 
@@ -9,8 +9,12 @@ function nowLabel(): string {
 /** Accumulates transcript events from VadProxySession. */
 export function useTranscript() {
   const [lines, setLines] = useState<ChatLine[]>([]);
+  const idCounter = useRef(0);
 
-  const clear = useCallback(() => setLines([]), []);
+  const clear = useCallback(() => {
+    setLines([]);
+    idCounter.current = 0;
+  }, []);
 
   const onEvent = useCallback((ev: VadTranscriptEvent) => {
     if (ev.kind === "transcript" && ev.text) {
@@ -18,7 +22,7 @@ export function useTranscript() {
       setLines((prev) => [
         ...prev,
         {
-          id: `${Date.now()}-${prev.length}`,
+          id: `line-${idCounter.current++}`,
           kind: "transcript",
           text: interim ? `(interim) ${ev.text}` : ev.text!,
           at: nowLabel(),
@@ -30,7 +34,7 @@ export function useTranscript() {
       setLines((prev) => [
         ...prev,
         {
-          id: `${Date.now()}-${prev.length}`,
+          id: `line-${idCounter.current++}`,
           kind: "system",
           text: ev.message!,
           at: nowLabel(),
@@ -43,7 +47,7 @@ export function useTranscript() {
     setLines((prev) => [
       ...prev,
       {
-        id: `${Date.now()}-${prev.length}`,
+        id: `line-${idCounter.current++}`,
         kind: "system",
         text,
         at: nowLabel(),
