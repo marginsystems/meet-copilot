@@ -1,9 +1,11 @@
 //! GraphQL WebSocket client for vad-proxy (`graphql-transport-ws`).
 //!
-//! Target: subscribe `listen`, then `appendAudio` with base64 16 kHz PCM.
-//! See marginsystems/vad-proxy docs/INTEGRATION.md.
+//! Day 1 is implemented in TypeScript: `src/lib/vadProxy.ts` (Vite + graphql-ws),
+//! because this repo ships without a Rust toolchain on the CI/dev host yet.
+//! Migrate connect / appendAudio / stopSession here when building the Tauri
+//! shell on macOS so API keys stay out of the webview.
 //!
-//! Status: scaffold stub — wire on Day 1 / Day 3.
+//! See marginsystems/vad-proxy docs/INTEGRATION.md.
 
 use crate::error::{AppError, AppResult};
 

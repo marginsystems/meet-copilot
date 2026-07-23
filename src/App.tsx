@@ -5,6 +5,7 @@ import { TitleBar } from "./components/TitleBar";
 import { useCapture } from "./hooks/useCapture";
 import { useCoach } from "./hooks/useCoach";
 import { useTranscript } from "./hooks/useTranscript";
+import { resolveVadProxyConfig } from "./lib/vadProxy";
 
 const emptyContext: MeetingContext = {
   goal: "",
@@ -14,26 +15,50 @@ const emptyContext: MeetingContext = {
 
 export default function App() {
   const [context, setContext] = useState<MeetingContext>(emptyContext);
-  const { capturing, error, start, stop } = useCapture();
-  const { lines: transcriptLines } = useTranscript();
+  const { lines: transcriptLines, onEvent, clear, pushSystem } = useTranscript();
   const { nudges } = useCoach();
+  const { capturing, status, sessionId, error, start, stop } = useCapture({
+    onEvent,
+    onSystem: pushSystem,
+  });
 
   const lines = useMemo(
     () => [...transcriptLines, ...nudges],
     [transcriptLines, nudges],
   );
 
+  const { url } = resolveVadProxyConfig();
+
+  const handleStart = () => {
+    clear();
+    void start();
+  };
+
   return (
     <div className="app">
       <TitleBar />
       <div className="main">
         <ContextPanel value={context} onChange={setContext} />
+        <section className="panel">
+          <h2>vad-proxy</h2>
+          <p className="chat-empty" style={{ margin: 0 }}>
+            {url}
+            {sessionId ? (
+              <>
+                <br />
+                session: <code>{sessionId}</code>
+              </>
+            ) : null}
+            <br />
+            status: {status}
+          </p>
+        </section>
         <div className="controls">
           <button
             type="button"
             className="primary"
             disabled={capturing}
-            onClick={() => void start()}
+            onClick={handleStart}
           >
             Start
           </button>
@@ -42,22 +67,21 @@ export default function App() {
           </button>
         </div>
         {error ? (
-          <p className="chat-empty" role="status">
+          <p className="chat-empty" role="alert">
             {error}
           </p>
         ) : null}
         <Chat lines={lines} />
       </div>
       <footer className="footer">
-        Scaffold ·{" "}
+        Day 1 · GraphQL WS ·{" "}
         <a
           href="https://github.com/marginsystems/meet-copilot"
           target="_blank"
           rel="noreferrer"
         >
           marginsystems/meet-copilot
-        </a>{" "}
-        · plan in docs/MVP_PLAN.md
+        </a>
       </footer>
     </div>
   );
