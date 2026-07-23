@@ -148,6 +148,13 @@ export class VadProxySession {
               : undefined;
           if (code === 4403) {
             this.failSession("Origin or API key not allowed by server (4403)");
+            return;
+          }
+          // Avoid hanging waitForSession() if the socket dies before session_started.
+          if (!this.sessionSettled && code !== 1000) {
+            this.failSession(
+              `WebSocket closed (${code ?? "unknown"}) before session started`,
+            );
           }
         },
         error: (err) => {

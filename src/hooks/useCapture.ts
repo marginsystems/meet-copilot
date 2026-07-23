@@ -57,13 +57,15 @@ export function useCapture(callbacks: CaptureCallbacks) {
       for (let i = 0; i < 3; i++) {
         await session.appendAudio(silencePcm(200));
       }
-      // Keep capturing=true: session stays live until Stop (Day 1 intentional).
-      setStatus(
-        `Connected ${session.getSessionId() ?? "?"} — smoke append ok; click Stop to end`,
-      );
       callbacksRef.current.onSystem?.(
-        "Smoke: sent 3 silence PCM chunks via appendAudio (session still open)",
+        "Smoke: sent 3 silence PCM chunks via appendAudio",
       );
+      // Day 1: tear down after smoke so Start can run again. Day 3 keeps the session open.
+      await session.stop();
+      sessionRef.current = null;
+      setCapturing(false);
+      setSessionId(null);
+      setStatus("Smoke OK — disconnected (ready to Start again)");
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       setError(message);
