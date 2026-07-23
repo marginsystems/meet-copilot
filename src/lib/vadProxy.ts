@@ -110,20 +110,25 @@ export class VadProxySession {
   }
 
   async waitForSession(timeoutMs = 15_000): Promise<void> {
-    await Promise.race([
-      this.sessionReady,
-      new Promise<void>((_, reject) => {
-        setTimeout(
-          () =>
-            reject(
-              new Error(
-                `Timed out connecting to ${this.wsUrl}. Is vad-proxy running?`,
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        this.sessionReady,
+        new Promise<void>((_, reject) => {
+          timer = setTimeout(
+            () =>
+              reject(
+                new Error(
+                  `Timed out connecting to ${this.wsUrl}. Is vad-proxy running?`,
+                ),
               ),
-            ),
-          timeoutMs,
-        );
-      }),
-    ]);
+            timeoutMs,
+          );
+        }),
+      ]);
+    } finally {
+      if (timer !== undefined) clearTimeout(timer);
+    }
   }
 
   start(): void {
@@ -179,7 +184,9 @@ export class VadProxySession {
   }
 
   async appendAudio(pcm: Int16Array): Promise<void> {
-    if (!this.client || !this.sessionId) return;
+    if (!this.client || !this.sessionId) {
+      throw new Error("Session not ready for appendAudio");
+    }
     const audio = int16ToBase64(pcm);
     try {
       for await (const _ of this.client.iterate({
