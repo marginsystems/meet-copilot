@@ -29,5 +29,5 @@ ringbuf = "0.4"
 # reqwest = { version = "0.12", features = ["json"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-# Core Audio / ScreenCaptureKit bindings (Meetily-inspired capture path)
-cidre = "0.4"
+# Same cidre pin as Meetily's Core Audio tap path (reference API surface).
+cidre = { git = "https://github.com/yury/cidre", rev = "a9587fa", features = ["av"] }

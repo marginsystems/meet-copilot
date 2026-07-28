@@ -6,6 +6,8 @@ use thiserror::Error;
 pub enum AppError {
     #[error("not implemented: {0}")]
     NotImplemented(&'static str),
+    #[error("not supported: {0}")]
+    NotSupported(&'static str),
     #[error("{0}")]
     Message(String),
 }

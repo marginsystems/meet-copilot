@@ -13,13 +13,12 @@ use crate::error::{AppError, AppResult};
 pub fn ensure_capture_ready() -> AppResult<()> {
     #[cfg(target_os = "macos")]
     {
-        // Permission dialog is triggered when the Core Audio tap is created (Day 2).
-        // Caller should surface AppError::Message if the tap returns silence/denial.
+        // Permission dialog is triggered when the Core Audio tap is created.
         Ok(())
     }
     #[cfg(not(target_os = "macos"))]
     {
-        Err(AppError::NotImplemented(
+        Err(AppError::NotSupported(
             "system audio capture is only implemented on macOS (Day 2); Windows/Linux are Day 6",
         ))
     }

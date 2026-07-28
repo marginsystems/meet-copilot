@@ -5,7 +5,7 @@
 use crate::error::{AppError, AppResult};
 
 pub fn start() -> AppResult<()> {
-    Err(AppError::NotImplemented(
+    Err(AppError::NotSupported(
         "windows WASAPI loopback — Day 6",
     ))
 }

@@ -1,4 +1,4 @@
-//! Meet Copilot Tauri library — scaffold.
+//! Meet Copilot Tauri library.
 //!
 //! Wire capture → vad-proxy → coach per docs/MVP_PLAN.md.
 
@@ -19,6 +19,9 @@ pub fn run() {
         .manage(AppState::default())
         .invoke_handler(tauri::generate_handler![
             commands::set_context,
+            commands::start_system_capture,
+            commands::stop_system_capture,
+            commands::get_capture_stats,
             commands::start_capture,
             commands::stop_capture,
             commands::get_scaffold_status,
