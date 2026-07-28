@@ -2,7 +2,7 @@
 
 Live meeting coach: **system / Meet audio → [vad-proxy](https://github.com/marginsystems/vad-proxy) transcripts → DeepSeek nudges** in a small always-on-top side chat.
 
-**Status:** Day 1 GraphQL WS client is on `main`. Day 2 (macOS system audio via Tauri) is in progress — see [#3](https://github.com/marginsystems/meet-copilot/issues/3).
+**Status:** Day 2 macOS system-audio capture is in the PR stack for [#3](https://github.com/marginsystems/meet-copilot/issues/3) — merge after Mac verification below.
 
 ## Idea
 
@@ -70,14 +70,21 @@ npm run tauri:dev
 
 If the process tap fails on your OS build, use a virtual device such as [BlackHole](https://github.com/ExistentialAudio/BlackHole) and select it as the output (documented limitation until we add an explicit device picker).
 
-### Day 2 acceptance (Mac)
+### Day 2 acceptance (Mac) — required before merging #3
 
-- [ ] `npm run tauri:dev` launches the always-on-top window
-- [ ] Start begins system-audio capture (non-zero level / stats with Meet or YouTube playing)
-- [ ] Stop ends the tap cleanly
-- [ ] Denied permission → clear error (not a hang)
+On macOS 13+:
+
+1. `npm install && npm run tauri:dev`
+2. Grant **Screen Recording** (+ audio-capture prompt if shown)
+3. Play system audio (Meet / YouTube) → overlay level / `capture://stats` non-zero
+4. Deny permission path → clear error (not a hang)
+5. Start / Stop repeatedly without crash
+
+Browser-only (`npm run dev` on Linux/VPS) still runs the Day 1 silence smoke — no Core Audio.
 
 vad-proxy can stay remote (`wss://voice.biosystems.dev/graphql`); only capture runs on the Mac.
+
+**Out of scope for Day 2:** resample → `appendAudio` from the tap (Day 3), mic mix, Windows/Linux capture.
 
 ## Repo layout
 
