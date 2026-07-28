@@ -128,37 +128,30 @@ pub fn stats() -> AppResult<CaptureStats> {
     let slot = CAPTURE
         .lock()
         .map_err(|e| AppError::Message(e.to_string()))?;
-    let Some(active) = slot.as_ref() else {
-        return Ok(CaptureStats {
-            frames: 0,
-            drops: 0,
-            sample_rate: 0,
-            peak: 0.0,
-            rms: 0.0,
-        });
-    };
 
     #[cfg(target_os = "macos")]
     {
-        let _ = active;
-        return Ok(CaptureStats {
-            frames: active.meters.frames.load(Ordering::Acquire),
-            drops: active.meters.drops.load(Ordering::Acquire),
-            sample_rate: active.meters.sample_rate.load(Ordering::Acquire),
-            peak: active.meters.peak(),
-            rms: active.meters.rms(),
-        });
+        if let Some(active) = slot.as_ref() {
+            return Ok(CaptureStats {
+                frames: active.meters.frames.load(Ordering::Acquire),
+                drops: active.meters.drops.load(Ordering::Acquire),
+                sample_rate: active.meters.sample_rate.load(Ordering::Acquire),
+                peak: active.meters.peak(),
+                rms: active.meters.rms(),
+            });
+        }
     }
 
     #[cfg(not(target_os = "macos"))]
     {
-        let _ = active;
-        Ok(CaptureStats {
-            frames: 0,
-            drops: 0,
-            sample_rate: 0,
-            peak: 0.0,
-            rms: 0.0,
-        })
+        let _ = slot.as_ref();
     }
+
+    Ok(CaptureStats {
+        frames: 0,
+        drops: 0,
+        sample_rate: 0,
+        peak: 0.0,
+        rms: 0.0,
+    })
 }
