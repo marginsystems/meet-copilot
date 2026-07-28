@@ -44,7 +44,7 @@ pub fn start(app: AppHandle) -> AppResult<()> {
 
     let mut slot = CAPTURE
         .lock()
-        .map_err(|e| AppError::Message(e.to_string()))?;
+        .unwrap_or_else(|e| e.into_inner());
     if slot.is_some() {
         return Err(AppError::Message("system capture already running".into()));
     }
@@ -104,7 +104,7 @@ pub fn start(app: AppHandle) -> AppResult<()> {
 pub fn stop() -> AppResult<()> {
     let mut slot = CAPTURE
         .lock()
-        .map_err(|e| AppError::Message(e.to_string()))?;
+        .unwrap_or_else(|e| e.into_inner());
     let Some(mut active) = slot.take() else {
         return Ok(());
     };
@@ -127,7 +127,7 @@ pub fn stop() -> AppResult<()> {
 pub fn stats() -> AppResult<CaptureStats> {
     let slot = CAPTURE
         .lock()
-        .map_err(|e| AppError::Message(e.to_string()))?;
+        .unwrap_or_else(|e| e.into_inner());
 
     #[cfg(target_os = "macos")]
     {

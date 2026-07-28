@@ -72,6 +72,7 @@ impl MacOsCaptureSession {
         if let Some(handle) = self.drain_thread.take() {
             let _ = handle.join();
         }
+        let _ = self._device.stop();
     }
 }
 
@@ -205,7 +206,10 @@ fn start_device(
         _output_time: &cat::AudioTimeStamp,
         ctx: Option<&mut AudioContext>,
     ) -> os::Status {
-        let ctx = ctx.unwrap();
+        let ctx = match ctx {
+            Some(c) => c,
+            None => return os::Status::NO_ERR,
+        };
 
         let after = device
             .nominal_sample_rate()
@@ -226,7 +230,9 @@ fn start_device(
             let first_buffer = &input_data.buffers[0];
             let float_count =
                 first_buffer.data_bytes_size as usize / std::mem::size_of::<f32>();
-            if float_count > 0 && !first_buffer.data.is_null() {
+            if float_count > 0 && !first_buffer.data.is_null()
+                && (first_buffer.data as usize) % std::mem::align_of::<f32>() == 0
+            {
                 let data = unsafe {
                     std::slice::from_raw_parts(first_buffer.data as *const f32, float_count)
                 };
