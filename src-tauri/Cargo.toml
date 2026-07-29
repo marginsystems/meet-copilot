@@ -20,5 +20,14 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "1"
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }
+anyhow = "1"
+log = "0.4"
+futures-util = "0.3"
+ringbuf = "0.4"
 
-# Day 2+: cpal, platform audio crates, tungstenite / graphql-ws, reqwest for DeepSeek
+# Day 2+: DeepSeek / graphql from Rust when Tauri shell owns secrets
+# reqwest = { version = "0.12", features = ["json"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Core Audio / ScreenCaptureKit bindings (Meetily-inspired capture path)
+cidre = "0.4"

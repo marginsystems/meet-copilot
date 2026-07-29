@@ -6,6 +6,7 @@ mod capture;
 mod coach;
 mod commands;
 mod error;
+mod permissions;
 mod state;
 mod vad_proxy;
 
