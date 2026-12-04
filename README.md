@@ -2,6 +2,8 @@
 
 Live meeting coach: **system / Meet audio → [vad-proxy](https://github.com/marginsystems/vad-proxy) transcripts → DeepSeek nudges** in a small always-on-top side chat.
 
+If meet-copilot is useful to you, please [star the repository](https://github.com/marginsystems/meet-copilot): it helps other developers find it.
+
 **Status:** Day 1 GraphQL WS client is on `main`. Day 2 (macOS system audio via Tauri) is in progress — see [#3](https://github.com/marginsystems/meet-copilot/issues/3).
 
 ## Idea
